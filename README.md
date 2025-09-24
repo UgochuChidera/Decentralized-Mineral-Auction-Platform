@@ -1,4 +1,4 @@
-> 💎 A transparent, blockchain-powered auction system for mineral rights and ore trading
+💎 A transparent, blockchain-powered auction system for mineral rights and ore trading
 
 ## 🌟 Overview
 
@@ -11,6 +11,7 @@ The Decentralized Mineral Auction Platform revolutionizes how mineral rights and
 - 💰 **Secure Escrow System** - Funds are safely held in escrow until auction completion
 - ⛰️ **Mineral Specific** - Designed specifically for mineral rights and ore auctions
 - 🔒 **Trustless** - No intermediaries required, everything runs on smart contracts
+- ⏰ **Automatic Auction Extension** - Auctions extend automatically when bids are placed near the end, ensuring fair bidding opportunities
 
 ## 🚀 Getting Started
 
@@ -86,6 +87,7 @@ The Decentralized Mineral Auction Platform revolutionizes how mineral rights and
 - **Bids Map** - Tracks individual bids with timestamps
 - **Escrow Map** - Manages escrowed funds for each bidder
 - **Automatic Escrow** - Funds are automatically held until auction completion
+- **Automatic Extension** - Auctions extend by 10 blocks if bid placed in last 10 blocks
 
 ## 🔐 Security Features
 
@@ -94,6 +96,7 @@ The Decentralized Mineral Auction Platform revolutionizes how mineral rights and
 - ✅ Automatic fund escrow prevents double-spending
 - ✅ Time-locked auctions prevent premature finalization
 - ✅ Losing bidders can withdraw their funds after auction ends
+- ✅ Automatic auction extension prevents last-second sniping
 
 ## 🎯 Error Codes
 

@@ -8,6 +8,7 @@
 (define-constant err-insufficient-bid (err u105))
 (define-constant err-already-finalized (err u106))
 (define-constant err-no-bids (err u107))
+(define-constant extension-blocks u10)
 
 (define-data-var next-auction-id uint u1)
 
@@ -69,13 +70,15 @@
     (map-set bids { auction-id: auction-id, bidder: tx-sender } 
       { amount: bid-amount, block: stacks-block-height })
     
-    (map-set auctions auction-id
-      (merge auction {
-        highest-bid: bid-amount,
-        highest-bidder: (some tx-sender)
-      }))
-    
-    (ok true)))
+    (let ((updated-auction (merge auction {
+      highest-bid: bid-amount,
+      highest-bidder: (some tx-sender)
+    })))
+    (map-set auctions auction-id updated-auction)
+    (if (>= stacks-block-height (- (get end-block updated-auction) extension-blocks))
+      (map-set auctions auction-id (merge updated-auction { end-block: (+ stacks-block-height extension-blocks) }))
+      true)
+    (ok true))))
 
 (define-public (finalize-auction (auction-id uint))
   (let ((auction (unwrap! (map-get? auctions auction-id) err-not-found)))
