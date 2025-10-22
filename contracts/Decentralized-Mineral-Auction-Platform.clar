@@ -8,6 +8,7 @@
 (define-constant err-insufficient-bid (err u105))
 (define-constant err-already-finalized (err u106))
 (define-constant err-no-bids (err u107))
+(define-constant err-auction-cancelled (err u108))
 (define-constant extension-blocks u10)
 
 (define-data-var next-auction-id uint u1)
@@ -34,6 +35,11 @@
 (define-map escrow
   { auction-id: uint, bidder: principal }
   uint
+)
+
+(define-map auction-cancellations
+  uint
+  bool
 )
 
 (define-public (create-auction 
@@ -100,10 +106,22 @@
         (escrow-amount (unwrap! (map-get? escrow { auction-id: auction-id, bidder: tx-sender }) err-not-found)))
     (asserts! (get finalized auction) err-auction-not-ended)
     (asserts! (not (is-eq tx-sender (default-to tx-sender (get highest-bidder auction)))) err-unauthorized)
-    
+
     (try! (as-contract (stx-transfer? escrow-amount tx-sender tx-sender)))
     (map-delete escrow { auction-id: auction-id, bidder: tx-sender })
-    
+
+    (ok true)))
+
+(define-public (cancel-auction (auction-id uint))
+  (let ((auction (unwrap! (map-get? auctions auction-id) err-not-found)))
+    (asserts! (is-eq tx-sender (get seller auction)) err-unauthorized)
+    (asserts! (not (get finalized auction)) err-already-finalized)
+    (asserts! (< stacks-block-height (get end-block auction)) err-auction-ended)
+    (asserts! (is-none (get highest-bidder auction)) err-unauthorized)
+
+    (map-set auction-cancellations auction-id true)
+    (map-set auctions auction-id (merge auction { finalized: true }))
+
     (ok true)))
 
 (define-read-only (get-auction (auction-id uint))
@@ -147,3 +165,6 @@
       highest-bidder: (get highest-bidder auction),
       total-bids: u1
     })))
+
+(define-read-only (is-auction-cancelled (auction-id uint))
+  (default-to false (map-get? auction-cancellations auction-id)))

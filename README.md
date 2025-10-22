@@ -1,4 +1,4 @@
-💎 A transparent, blockchain-powered auction system for mineral rights and ore trading
+A transparent, blockchain-powered auction system for mineral rights and ore trading
 
 ## 🌟 Overview
 
@@ -59,6 +59,12 @@ The Decentralized Mineral Auction Platform revolutionizes how mineral rights and
 (contract-call? .mineral-auction withdraw-losing-bid u1)
 ```
 
+### 🚫 Cancelling an Auction
+
+```clarity
+(contract-call? .mineral-auction cancel-auction u1)
+```
+
 ## 🔍 Read-Only Functions
 
 ### Get Auction Details
@@ -81,11 +87,17 @@ The Decentralized Mineral Auction Platform revolutionizes how mineral rights and
 (contract-call? .mineral-auction get-time-remaining u1)
 ```
 
+### Check if Auction is Cancelled
+```clarity
+(contract-call? .mineral-auction is-auction-cancelled u1)
+```
+
 ## 📊 Contract Architecture
 
 - **Auctions Map** - Stores all auction details including seller, mineral type, bids
 - **Bids Map** - Tracks individual bids with timestamps
 - **Escrow Map** - Manages escrowed funds for each bidder
+- **Auction Cancellations Map** - Tracks cancelled auctions to prevent further interactions
 - **Automatic Escrow** - Funds are automatically held until auction completion
 - **Automatic Extension** - Auctions extend by 10 blocks if bid placed in last 10 blocks
 
@@ -97,6 +109,7 @@ The Decentralized Mineral Auction Platform revolutionizes how mineral rights and
 - ✅ Time-locked auctions prevent premature finalization
 - ✅ Losing bidders can withdraw their funds after auction ends
 - ✅ Automatic auction extension prevents last-second sniping
+- ✅ Sellers can cancel auctions with no bids to prevent wasted resources
 
 ## 🎯 Error Codes
 
@@ -110,14 +123,16 @@ The Decentralized Mineral Auction Platform revolutionizes how mineral rights and
 | u105 | err-insufficient-bid | Bid amount too low |
 | u106 | err-already-finalized | Auction already finalized |
 | u107 | err-no-bids | No bids placed on auction |
+| u108 | err-auction-cancelled | Auction has been cancelled |
 
 ## 🔗 Contract Functions Summary
 
 ### Public Functions
 - `create-auction` - Create a new mineral auction
-- `place-bid` - Place a bid on an active auction  
+- `place-bid` - Place a bid on an active auction
 - `finalize-auction` - Finalize an ended auction
 - `withdraw-losing-bid` - Withdraw funds after losing an auction
+- `cancel-auction` - Cancel an auction with no bids (seller only)
 
 ### Read-Only Functions
 - `get-auction` - Get auction details
@@ -126,6 +141,7 @@ The Decentralized Mineral Auction Platform revolutionizes how mineral rights and
 - `is-auction-active` - Check if auction is still active
 - `get-auction-winner` - Get auction winner
 - `get-time-remaining` - Get blocks remaining in auction
+- `is-auction-cancelled` - Check if auction was cancelled
 
 ## 🛠️ Development
 
