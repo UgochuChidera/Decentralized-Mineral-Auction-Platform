@@ -12,6 +12,7 @@ The Decentralized Mineral Auction Platform revolutionizes how mineral rights and
 - ⛰️ **Mineral Specific** - Designed specifically for mineral rights and ore auctions
 - 🔒 **Trustless** - No intermediaries required, everything runs on smart contracts
 - ⏰ **Automatic Auction Extension** - Auctions extend automatically when bids are placed near the end, ensuring fair bidding opportunities
+- 💰 **Reserve Price Protection** - Sellers can set a minimum acceptable price, ensuring auctions only succeed if the reserve price is met
 
 ## 🚀 Getting Started
 
@@ -32,11 +33,12 @@ The Decentralized Mineral Auction Platform revolutionizes how mineral rights and
 ### 🏗️ Creating an Auction
 
 ```clarity
-(contract-call? .mineral-auction create-auction 
-  "Gold Ore" 
-  "High-grade gold ore from Nevada mining site - 500kg lot" 
-  u1000000 
-  u144)  ;; 144 blocks duration (~24 hours)
+(contract-call? .mineral-auction create-auction
+  "Gold Ore"
+  "High-grade gold ore from Nevada mining site - 500kg lot"
+  u1000000  ;; minimum bid
+  u2000000  ;; reserve price
+  u144)     ;; 144 blocks duration (~24 hours)
 ```
 
 ### 💰 Placing a Bid
@@ -94,7 +96,7 @@ The Decentralized Mineral Auction Platform revolutionizes how mineral rights and
 
 ## 📊 Contract Architecture
 
-- **Auctions Map** - Stores all auction details including seller, mineral type, bids
+- **Auctions Map** - Stores all auction details including seller, mineral type, bids, and reserve price
 - **Bids Map** - Tracks individual bids with timestamps
 - **Escrow Map** - Manages escrowed funds for each bidder
 - **Auction Cancellations Map** - Tracks cancelled auctions to prevent further interactions
@@ -110,6 +112,7 @@ The Decentralized Mineral Auction Platform revolutionizes how mineral rights and
 - ✅ Losing bidders can withdraw their funds after auction ends
 - ✅ Automatic auction extension prevents last-second sniping
 - ✅ Sellers can cancel auctions with no bids to prevent wasted resources
+- ✅ Reserve price mechanism prevents auctions from finalizing below seller's minimum acceptable price
 
 ## 🎯 Error Codes
 

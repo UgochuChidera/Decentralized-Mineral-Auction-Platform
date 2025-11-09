@@ -13,13 +13,14 @@
 
 (define-data-var next-auction-id uint u1)
 
-(define-map auctions 
-  uint 
+(define-map auctions
+  uint
   {
     seller: principal,
     mineral-type: (string-ascii 100),
     description: (string-ascii 500),
     min-bid: uint,
+    reserve-price: uint,
     end-block: uint,
     highest-bid: uint,
     highest-bidder: (optional principal),
@@ -42,10 +43,11 @@
   bool
 )
 
-(define-public (create-auction 
+(define-public (create-auction
   (mineral-type (string-ascii 100))
   (description (string-ascii 500))
   (min-bid uint)
+  (reserve-price uint)
   (duration uint))
   (let ((auction-id (var-get next-auction-id)))
     (map-set auctions auction-id
@@ -54,6 +56,7 @@
         mineral-type: mineral-type,
         description: description,
         min-bid: min-bid,
+        reserve-price: reserve-price,
         end-block: (+ stacks-block-height duration),
         highest-bid: u0,
         highest-bidder: none,
@@ -90,13 +93,17 @@
   (let ((auction (unwrap! (map-get? auctions auction-id) err-not-found)))
     (asserts! (>= stacks-block-height (get end-block auction)) err-auction-not-ended)
     (asserts! (not (get finalized auction)) err-already-finalized)
-    
+
     (match (get highest-bidder auction)
-      winner 
-      (begin
-        (try! (as-contract (stx-transfer? (get highest-bid auction) tx-sender (get seller auction))))
-        (map-set auctions auction-id (merge auction { finalized: true }))
-        (ok winner))
+      winner
+      (if (>= (get highest-bid auction) (get reserve-price auction))
+        (begin
+          (try! (as-contract (stx-transfer? (get highest-bid auction) tx-sender (get seller auction))))
+          (map-set auctions auction-id (merge auction { finalized: true }))
+          (ok winner))
+        (begin
+          (map-set auctions auction-id (merge auction { finalized: true }))
+          err-no-bids))
       (begin
         (map-set auctions auction-id (merge auction { finalized: true }))
         err-no-bids))))
